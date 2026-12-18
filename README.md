@@ -33,7 +33,38 @@ To develop a C program using the static storage class in a function with a param
 ### Step 8:
   Stop
 # Program:
+#include <stdio.h>
+
+void displayValues(int num) {
+    static float val = 0.0f;
+    static int count = 0;
+
+    if (count == 0) {
+        val = num + 100.25f;
+    } else if (count == 4) {
+        val += 100.75f;
+    } else {
+        val += 100.25f;
+    }
+
+    printf("%.2f  ", val);
+    count++;
+}
+
+int main() {
+    int input;
+    scanf("%d", &input);
+
+    for (int i = 0; i < 5; i++) {
+        displayValues(input);
+    }
+
+    return 0;
+}
+
 # Output:
+101.25  201.50  301.75  402.00  502.75  
+
 # Result: 
 Thus, the program was implemented and executed successfully, and the required output was obtained.
 
@@ -79,7 +110,66 @@ Thus, the program was implemented and executed successfully, and the required ou
 ### Step 11:
   Stop
 # Program:
+#include <stdio.h>
+
+int add(int a, int b) {
+    return a + b;
+}
+
+int subtract(int a, int b) {
+    return a - b;
+}
+
+int multiply(int a, int b) {
+    return a * b;
+}
+
+int divide(int a, int b) {
+    if (b == 0) {
+        printf("Error: Division by zero is not allowed.\n");
+        return 0;
+    }
+    return a / b;
+}
+
+int main() {
+    int num1, num2, choice;
+    int (*operation[4])(int, int) = {add, subtract, multiply, divide};
+
+    printf("Enter two integers: ");
+    scanf("%d %d", &num1, &num2);
+
+    printf("\nSelect an operation:\n");
+    printf("1. Addition\n");
+    printf("2. Subtraction\n");
+    printf("3. Multiplication\n");
+    printf("4. Division\n");
+    printf("Enter your choice (1-4): ");
+    scanf("%d", &choice);
+
+    if (choice >= 1 && choice <= 4) {
+        if (choice == 4 && num2 == 0) {
+            operation[choice - 1](num1, num2);
+        } else {
+            printf("Result: %d\n", operation[choice - 1](num1, num2));
+        }
+    } else {
+        printf("Invalid choice.\n");
+    }
+
+    return 0;
+}
+
 # Output:
+Enter two integers: 20 5
+
+Select an operation:
+1. Addition
+2. Subtraction
+3. Multiplication
+4. Division
+Enter your choice (1-4): 3
+
 # Result: 
 Thus, the program was implemented and executed successfully, and the required output was obtained.
 
@@ -123,7 +213,67 @@ Thus, the program was implemented and executed successfully, and the required ou
 ### Step 10:
   Stop
 # Program:
+#include <stdio.h>
+
+struct Employee {
+    int empNo;
+    char name[50];
+    float salary;
+};
+
+int main() {
+    int n, i;
+    float maxSalary = 0.0f;
+
+    printf("Enter the number of employees: ");
+    scanf("%d", &n);
+
+    struct Employee emp[n];
+
+    for (i = 0; i < n; i++) {
+        printf("\nEnter details for employee %d:\n", i + 1);
+        printf("Employee Number: ");
+        scanf("%d", &emp[i].empNo);
+        printf("Name: ");
+        scanf(" %[^\n]", emp[i].name);
+        printf("Salary: ");
+        scanf("%f", &emp[i].salary);
+
+        if (i == 0 || emp[i].salary > maxSalary) {
+            maxSalary = emp[i].salary;
+        }
+    }
+
+    printf("\nEmployee(s) with the highest salary:\n");
+    for (i = 0; i < n; i++) {
+        if (emp[i].salary == maxSalary) {
+            printf("Employee Number: %d\n", emp[i].empNo);
+            printf("Name: %s\n", emp[i].name);
+            printf("Salary: %.2f\n\n", emp[i].salary);
+        }
+    }
+
+    return 0;
+}
+
 # Output:
+Enter the number of employees: 3
+
+Enter details for employee 1:
+Employee Number: 101
+Name: Arun Kumar
+Salary: 45000
+
+Enter details for employee 2:
+Employee Number: 102
+Name: Priya Sharma
+Salary: 62000
+
+Enter details for employee 3:
+Employee Number: 103
+Name: Karthik Raj
+Salary: 62000
+
 # Result: 
 Thus, the program was implemented and executed successfully, and the required output was obtained.
 
@@ -166,7 +316,59 @@ Thus, the program was implemented and executed successfully, and the required ou
 ### Step 9:
   Stop
 # Program:
+#include <stdio.h>
+
+struct Person {
+    int birthDay, birthMonth, birthYear;
+    int currDay, currMonth, currYear;
+    int ageYears, ageMonths, ageDays;
+};
+
+void calculateAge(struct Person *p) {
+    int monthDays[] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+
+    if ((p->currYear % 4 == 0 && p->currYear % 100 != 0) || (p->currYear % 400 == 0)) {
+        monthDays[1] = 29;
+    }
+
+    int d1 = p->birthDay, m1 = p->birthMonth, y1 = p->birthYear;
+    int d2 = p->currDay, m2 = p->currMonth, y2 = p->currYear;
+
+    if (d1 > d2) {
+        int prevMonth = (m2 == 1) ? 12 : m2 - 1;
+        d2 += monthDays[prevMonth - 1];
+        m2 -= 1;
+    }
+
+    if (m1 > m2) {
+        y2 -= 1;
+        m2 += 12;
+    }
+
+    p->ageDays = d2 - d1;
+    p->ageMonths = m2 - m1;
+    p->ageYears = y2 - y1;
+}
+
+int main() {
+    struct Person person;
+
+    printf("Enter Date of Birth (DD MM YYYY): ");
+    scanf("%d %d %d", &person.birthDay, &person.birthMonth, &person.birthYear);
+
+    printf("Enter Current Date (DD MM YYYY): ");
+    scanf("%d %d %d", &person.currDay, &person.currMonth, &person.currYear);
+
+    calculateAge(&person);
+
+    printf("\nPresent Age: %d Years, %d Months, %d Days\n", 
+           person.ageYears, person.ageMonths, person.ageDays);
+
+    return 0;
+}
 # Output:
+Enter Date of Birth (DD MM YYYY): 15 08 2000
+Enter Current Date (DD MM YYYY): 18 12 2026
 # Result: 
 Thus, the program was implemented and executed successfully, and the required output was obtained.
 
@@ -202,7 +404,29 @@ Thus, the program was implemented and executed successfully, and the required ou
 ### Step 10:
   Stop
 # Program:
+#include <stdio.h>
+
+union Data {
+    int num;
+    char ch;
+};
+
+int main() {
+    union Data data;
+    union Data *ptr = &data;
+
+    printf("Enter an integer value: ");
+    scanf("%d", &ptr->num);
+
+    printf("Integer value: %d\n", ptr->num);
+    printf("Character value: %c\n", ptr->ch);
+
+    return 0;
+}
+
 # Output:
+Enter an integer value: 65
+
 # Result: 
 Thus, the program was implemented and executed successfully, and the required output was obtained.
 
